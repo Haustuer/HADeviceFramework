@@ -44,3 +44,10 @@ Access ArduinoHA entities through `framework.device()` and `framework.mqtt()`.
 `registerAppData` ties a struct to EEPROM. The framework loads it in `begin()` (checksum-validated) and writes it back whenever `saveAppData()` is called.
 
 Call `framework.resetConfiguration()` to wipe MQTT credentials, the device name, and Wi-Fi settings.
+
+## Examples
+
+| Example | Description |
+|---------|-------------|
+| [`examples/lamp`](examples/lamp/) | Dimmable lamp via `HALight`, PWM output on D1 (ESP8266) or GPIO 5 (ESP32) |
+| [`examples/aht_sensor`](examples/aht_sensor/) | Temperature and humidity via `HASensorNumber`, reads an AHT10/AHT20 over I2C every 10 s |

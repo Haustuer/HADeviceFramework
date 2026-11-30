@@ -5,9 +5,12 @@ A PlatformIO private library for ESP8266 and ESP32 Home Assistant devices. It pr
 - Wi-Fi provisioning through WiFiManager
 - A configuration portal for device name and MQTT broker, username, and password
 - Validated EEPROM persistence compatible with Crystalised's existing settings
-- mDNS configuration URLs and ArduinoHA connection lifecycle
+- mDNS registration and configuration URLs
+- ArduinoHA connection lifecycle with automatic reconnection
 
-The project contains a compiling example in `src/main.cpp`. Project-specific entities, hardware control, and web controls remain in the application.
+The framework automatically publishes an **mDNS Name** sensor (`mdns_name`) that reports the device's `.local` hostname. It is updated each time the MQTT connection is established.
+
+Project-specific entities, hardware control, and web controls remain in the application.
 
 ## Use from another PlatformIO project
 
@@ -15,11 +18,29 @@ For a checkout beside an application, point PlatformIO at the local `lib` direct
 
 ```ini
 lib_deps =
-    file://D:\Projects\HADeviceFramework\lib
+    https://github.com/Haustuer/HADeviceFramework.git
 ```
 
-Create a `ha_device::Framework` with device metadata, register application web
-routes and additional mDNS services before `begin()`, then call `loop()` every
-iteration. Access ArduinoHA through `framework.device()` and `framework.mqtt()`.
-The framework intentionally does not store application state. In particular,
-Crystalised LED state and startup defaults are not read or written by it.
+Initialise before `begin()`, then call `loop()` every iteration:
+
+```cpp
+ha_device::Framework framework(deviceInfo);
+
+// Optional — call these before begin():
+framework.setDebugStream(&Serial);           // defaults to Serial; pass nullptr to silence
+framework.registerAppData(&appState, sizeof(appState)); // load/save custom EEPROM data
+framework.addMdnsService("_myapp", "_tcp", 1234);
+framework.setWebServerCallback([]() { /* add extra web portal routes */ });
+
+framework.begin();  // blocks until Wi-Fi connects or the portal times out
+
+// In loop():
+framework.loop();
+framework.saveAppData();  // call whenever appState changes
+```
+
+Access ArduinoHA entities through `framework.device()` and `framework.mqtt()`.
+
+`registerAppData` ties a struct to EEPROM. The framework loads it in `begin()` (checksum-validated) and writes it back whenever `saveAppData()` is called.
+
+Call `framework.resetConfiguration()` to wipe MQTT credentials, the device name, and Wi-Fi settings.

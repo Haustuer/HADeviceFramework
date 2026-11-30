@@ -1,5 +1,4 @@
 #include <Adafruit_NeoPixel.h>
-#include <Arduino.h>
 #include <HADeviceFramework.h>
 
 #if defined(ESP8266)

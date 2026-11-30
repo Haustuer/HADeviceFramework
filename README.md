@@ -1,6 +1,6 @@
 # HA Device Framework
 
-A PlatformIO private library for ESP8266 and ESP32 Home Assistant devices. It provides:
+A PlatformIO library for ESP8266 and ESP32 Home Assistant devices. It provides:
 
 - Wi-Fi provisioning through WiFiManager
 - A configuration portal for device name and MQTT broker, username, and password
@@ -12,9 +12,11 @@ The framework automatically publishes an **mDNS Name** sensor (`mdns_name`) that
 
 Project-specific entities, hardware control, and web controls remain in the application.
 
-## Use from another PlatformIO project
+## Installation
 
-For a checkout beside an application, point PlatformIO at the local `lib` directory:
+**Arduino IDE** — install via Library Manager or add the ZIP.
+
+**PlatformIO** — add to `platformio.ini`:
 
 ```ini
 lib_deps =
@@ -49,5 +51,5 @@ Call `framework.resetConfiguration()` to wipe MQTT credentials, the device name,
 
 | Example | Description |
 |---------|-------------|
-| [`examples/lamp`](examples/lamp/) | NeoPixel lamp via `HALight` with brightness and RGB color, on D2 (ESP8266) or GPIO 4 (ESP32) |
+| [`examples/lamp`](examples/lamp/) | NeoPixel lamp via `HALight` with brightness and RGB color, on D6 (ESP8266) or GPIO 4 (ESP32) |
 | [`examples/aht_sensor`](examples/aht_sensor/) | Temperature and humidity via `HASensorNumber`, reads an AHT10/AHT20 over I2C every 10 s |

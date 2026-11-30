@@ -1,5 +1,4 @@
 #include <Adafruit_AHTX0.h>
-#include <Arduino.h>
 #include <HADeviceFramework.h>
 
 static constexpr unsigned long kReadIntervalMs = 10000;

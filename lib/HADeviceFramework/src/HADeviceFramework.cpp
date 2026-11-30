@@ -373,6 +373,8 @@ void Framework::configureDevice() {
   device_.setSoftwareVersion(deviceInfo_.softwareVersion);
   device_.enableSharedAvailability();
   device_.enableLastWill();
+  mdnsNameSensor_.setName("mDNS Name");
+  mdnsNameSensor_.setIcon("mdi:dns");
 }
 
 void Framework::startMdns() {
@@ -415,6 +417,9 @@ void Framework::connectMqtt() {
       credentials_.username,
       credentials_.password
   );
+  if (mqttStarted_) {
+    mdnsNameSensor_.setValue(mdnsHostname_);
+  }
   log_(
       "MQTT initialization for %s:%u: %s\n",
       credentials_.brokerAddress,

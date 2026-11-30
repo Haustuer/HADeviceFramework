@@ -150,6 +150,7 @@ class Framework {
   WiFiClient wifiClient_;
   HADevice device_;
   HAMqtt mqtt_;
+  HASensor mdnsNameSensor_{"mdns_name"};
   MdnsService mdnsServices_[kMaxMdnsServices] = {};
   size_t mdnsServiceCount_ = 0;
   char mdnsHostname_[kDeviceNameLength] = {};

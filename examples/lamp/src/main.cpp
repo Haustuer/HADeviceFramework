@@ -1,13 +1,13 @@
+#include <Adafruit_NeoPixel.h>
 #include <Arduino.h>
 #include <HADeviceFramework.h>
 
 #if defined(ESP8266)
-static constexpr uint8_t kLampPin = D1;
-static constexpr uint16_t kPwmMax = 1023;
+static constexpr uint8_t kNeoPin = D6;
 #elif defined(ESP32)
-static constexpr uint8_t kLampPin = 5;
-static constexpr uint16_t kPwmMax = 255;
+static constexpr uint8_t kNeoPin = 4;
 #endif
+static constexpr uint8_t kNeoCount = 1;
 
 static const ha_device::DeviceInfo kDeviceInfo{
     "lamp",             // device name prefix
@@ -19,31 +19,54 @@ static const ha_device::DeviceInfo kDeviceInfo{
 };
 
 ha_device::Framework framework(kDeviceInfo);
-HALight lamp("lamp");
+HALight lamp("lamp", HALight::Features::Brightness | HALight::Features::RGBColor);
+Adafruit_NeoPixel pixels(kNeoCount, kNeoPin, NEO_GRB + NEO_KHZ800);
 
-static void applyBrightness(bool on, uint8_t brightness) {
-    analogWrite(kLampPin, on ? map(brightness, 0, 255, 0, kPwmMax) : 0);
+static void applyState() {
+    if (!lamp.getCurrentState()) {
+        pixels.clear();
+    } else {
+        const HALight::RGBColor color = lamp.getCurrentRGBColor();
+        const uint8_t b = lamp.getCurrentBrightness();
+        pixels.setPixelColor(0, pixels.Color(
+            color.red   * b / 255,
+            color.green * b / 255,
+            color.blue  * b / 255
+        ));
+    }
+    pixels.show();
 }
 
 static void onLampState(bool state, HALight* sender) {
-    applyBrightness(state, sender->getCurrentBrightness());
     sender->setState(state);
+    applyState();
 }
 
 static void onLampBrightness(uint8_t brightness, HALight* sender) {
-    applyBrightness(sender->getCurrentState(), brightness);
     sender->setBrightness(brightness);
+    applyState();
+}
+
+static void onLampColor(HALight::RGBColor color, HALight* sender) {
+    sender->setRGBColor(color);
+    applyState();
 }
 
 void setup() {
     Serial.begin(115200);
-    pinMode(kLampPin, OUTPUT);
+
+    pixels.begin();
+    pixels.setBrightness(255);
+    pixels.clear();
+    pixels.show();
 
     framework.setDebugStream(&Serial);
 
     lamp.setName("Lamp");
+    lamp.setCurrentRGBColor({255, 255, 255});
     lamp.onStateCommand(onLampState);
     lamp.onBrightnessCommand(onLampBrightness);
+    lamp.onRGBColorCommand(onLampColor);
 
     framework.begin();
 }

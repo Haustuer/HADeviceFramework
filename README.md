@@ -49,5 +49,5 @@ Call `framework.resetConfiguration()` to wipe MQTT credentials, the device name,
 
 | Example | Description |
 |---------|-------------|
-| [`examples/lamp`](examples/lamp/) | Dimmable lamp via `HALight`, PWM output on D1 (ESP8266) or GPIO 5 (ESP32) |
+| [`examples/lamp`](examples/lamp/) | NeoPixel lamp via `HALight` with brightness and RGB color, on D2 (ESP8266) or GPIO 4 (ESP32) |
 | [`examples/aht_sensor`](examples/aht_sensor/) | Temperature and humidity via `HASensorNumber`, reads an AHT10/AHT20 over I2C every 10 s |

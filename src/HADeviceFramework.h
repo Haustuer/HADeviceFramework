@@ -78,6 +78,7 @@ class Framework {
   void registerAppData(void* data, size_t size);
   void saveAppData();
   void resetConfiguration();
+  void buildEntityId(char* buffer, size_t size, const char* name);
 
  private:
   static constexpr uint32_t kMqttCredentialsMagic = 0x43525957;

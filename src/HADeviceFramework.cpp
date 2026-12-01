@@ -348,6 +348,12 @@ bool Framework::saveSettings() {
   return true;
 }
 
+void Framework::buildEntityId(char* buffer, size_t size, const char* name) {
+  uint8_t mac[6] = {};
+  WiFi.macAddress(mac);
+  snprintf(buffer, size, "%s_%02x%02x%02x", name, mac[3], mac[4], mac[5]);
+}
+
 void Framework::createDefaultDeviceName() {
   uint8_t mac[6] = {};
   WiFi.macAddress(mac);

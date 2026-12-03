@@ -65,7 +65,11 @@ void Framework::loop() {
     return;
   }
 
+  // WiFiManager may perform a scan or reconnect while servicing the portal.
+  // Keep the ESP watchdog fed before and after that work.
+  yield();
   wifiManager_.process();
+  yield();
   const wl_status_t wifiStatus = WiFi.status();
   if (wifiStatus != previousWifiStatus_) {
     previousWifiStatus_ = wifiStatus;
@@ -95,6 +99,7 @@ void Framework::loop() {
   }
   if (mqttStarted_) {
     mqtt_.loop();
+    yield();
   }
 }
 

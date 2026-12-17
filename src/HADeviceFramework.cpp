@@ -361,7 +361,7 @@ bool Framework::saveSettings() {
   return true;
 }
 
-void Framework::buildEntityId(char* buffer, size_t size, const char* name) {
+void Framework::buildEntityId(char* buffer, size_t size, const char* name) const {
   uint8_t mac[6] = {};
   WiFi.macAddress(mac);
   snprintf(buffer, size, "%s_%02x%02x%02x", name, mac[3], mac[4], mac[5]);
@@ -485,19 +485,14 @@ void Framework::loadAppData() {
     return;
   }
 
-  const size_t dataOffset = offset + sizeof(AppDataHeader);
-  uint32_t csum = 2166136261UL;
-  for (size_t i = 0; i < appDataSize_; ++i) {
-    csum ^= EEPROM.read(dataOffset + i);
-    csum *= 16777619UL;
-  }
-  if (csum != header.checksum) {
-    return;
-  }
-
   uint8_t* dest = static_cast<uint8_t*>(appDataPtr_);
+  const size_t dataOffset = offset + sizeof(AppDataHeader);
   for (size_t i = 0; i < appDataSize_; ++i) {
     dest[i] = EEPROM.read(dataOffset + i);
+  }
+  if (checksum(dest, appDataSize_) != header.checksum) {
+    memset(dest, 0, appDataSize_);
+    return;
   }
 }
 

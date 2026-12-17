@@ -78,7 +78,7 @@ class Framework {
   void registerAppData(void* data, size_t size);
   void saveAppData();
   void resetConfiguration();
-  void buildEntityId(char* buffer, size_t size, const char* name);
+  void buildEntityId(char* buffer, size_t size, const char* name) const;
 
  private:
   static constexpr uint32_t kMqttCredentialsMagic = 0x43525957;
@@ -133,7 +133,6 @@ class Framework {
   bool loadSettings();
   bool saveSettings();
   void createDefaultDeviceName();
-  void copyPortalValues();
   void configureDevice();
   void startMdns();
   void connectMqtt();

@@ -90,11 +90,13 @@ void Framework::loop() {
     MDNS.update();
 #endif
   }
+  yield();
 
   if (
       !mqttStarted_ &&
       millis() - lastMqttAttemptMs_ >= kMqttRetryIntervalMs
   ) {
+    yield();
     connectMqtt();
   }
   if (mqttStarted_) {
@@ -144,7 +146,12 @@ void Framework::addMdnsService(
     const char* protocol,
     uint16_t port
 ) {
-  if (started_ || mdnsServiceCount_ == kMaxMdnsServices) {
+  if (started_) {
+    log_("addMdnsService: ignored, framework already started.\n");
+    return;
+  }
+  if (mdnsServiceCount_ == kMaxMdnsServices) {
+    log_("addMdnsService: table full, ignoring %s.%s.\n", service, protocol);
     return;
   }
 
@@ -336,7 +343,7 @@ bool Framework::saveSettings() {
 
   credentials_ = credentials;
   deviceNameSettings_ = deviceName;
-  for (size_t index = 0; index < sizeof(mdnsHostname_); ++index) {
+  for (size_t index = 0; index < sizeof(mdnsHostname_) - 1; ++index) {
     const char character = deviceName.name[index];
     if (character == '\0') {
       mdnsHostname_[index] = '\0';
@@ -346,6 +353,7 @@ bool Framework::saveSettings() {
         ? character - 'A' + 'a'
         : (character == '_' ? '-' : character);
   }
+  mdnsHostname_[sizeof(mdnsHostname_) - 1] = '\0';
   if (mdnsStarted_) {
     MDNS.end();
     mdnsStarted_ = false;
@@ -418,10 +426,6 @@ void Framework::startMdns() {
 
 void Framework::connectMqtt() {
   lastMqttAttemptMs_ = millis();
-  if (credentials_.username[0] == '\0' || credentials_.password[0] == '\0') {
-    return;
-  }
-
   mqttStarted_ = mqtt_.begin(
       credentials_.brokerAddress,
       deviceInfo_.mqttPort,
